@@ -10,4 +10,6 @@ return {
   { import = "plugins.lsp" },
   { import = "plugins.git" },
   { import = "plugins.format" },
+  { import = "plugins.markdown" },
+  { import = "plugins.project" },
 }

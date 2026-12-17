@@ -12,19 +12,21 @@ return {
       },
       current_line_blame = true, -- GitLens-style inline blame
       current_line_blame_opts = { delay = 400, virt_text_pos = "eol" },
+      current_line_blame_formatter = "   \u{e729} <author> · <author_time:%R> · <summary>",
+      preview_config = { border = "rounded" },
     },
     keys = {
       {
         "]c",
         function()
-          require("gitsigns").next_hunk()
+          require("gitsigns").nav_hunk("next")
         end,
         desc = "Next git hunk",
       },
       {
         "[c",
         function()
-          require("gitsigns").prev_hunk()
+          require("gitsigns").nav_hunk("prev")
         end,
         desc = "Prev git hunk",
       },

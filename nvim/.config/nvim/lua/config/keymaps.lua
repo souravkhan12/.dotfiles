@@ -37,3 +37,6 @@ map("n", "<leader><tab>n", "<cmd>tabnew<cr>", { desc = "New tab" })
 map("n", "<leader><tab>c", "<cmd>tabclose<cr>", { desc = "Close tab" })
 map("n", "<leader><tab>]", "<cmd>tabnext<cr>", { desc = "Next tab" })
 map("n", "<leader><tab>[", "<cmd>tabprevious<cr>", { desc = "Previous tab" })
+
+-- ── Save like VS Code ─────────────────────────────────────────────
+map({ "n", "i", "v" }, "<C-s>", "<cmd>write<cr><esc>", { desc = "Save file (formats)" })

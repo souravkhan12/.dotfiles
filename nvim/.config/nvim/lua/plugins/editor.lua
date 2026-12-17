@@ -12,11 +12,17 @@ return {
     end,
   },
 
+  -- Detect each file's indent style (tabs vs 2/4 spaces) from its contents, so
+  -- new lines match the existing code instead of the global shiftwidth=2.
+  -- .editorconfig (built into Neovim) still wins when a project has one.
   {
-    "numToStr/Comment.nvim",
-    lazy = false,
-    opts = {},
+    "NMAC427/guess-indent.nvim",
+    event = { "BufReadPost", "BufNewFile" },
+    opts = { auto_cmd = true, override_editorconfig = false },
   },
+
+  -- Commenting: Neovim ≥0.10 has built-in `gcc` / `gc{motion}` / visual `gc`,
+  -- so Comment.nvim is no longer needed.
 
   {
     "folke/flash.nvim",

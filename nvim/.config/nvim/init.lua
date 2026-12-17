@@ -1,6 +1,13 @@
 vim.g.mapleader = " "
 vim.g.maplocalleader = "\\"
 
+-- No plugin here uses remote-plugin hosts; disabling them skips the provider
+-- probes at startup and silences the :checkhealth vim.provider warnings.
+vim.g.loaded_node_provider = 0
+vim.g.loaded_perl_provider = 0
+vim.g.loaded_python3_provider = 0
+vim.g.loaded_ruby_provider = 0
+
 require("config.options").setup()
 require("config.keymaps")
 require("config.autocmds")
@@ -28,15 +35,17 @@ require("lazy").setup({
 	spec = {
 		{ import = "plugins" },
 	},
-	install = { colorscheme = { "habamax" } },
+	install = { colorscheme = { "catppuccin", "habamax" } },
 	checker = { enabled = true, notify = false },
+	change_detection = { notify = false },
+	rocks = { enabled = false }, -- no plugin needs luarocks; silences :checkhealth error
 	ui = { border = "rounded" },
 	performance = {
 		rtp = {
 			disabled_plugins = {
 				"gzip",
 				"matchit",
-				"matchparen",
+				-- matchparen kept enabled: highlights the matching bracket
 				"tarPlugin",
 				"tohtml",
 				"tutor",

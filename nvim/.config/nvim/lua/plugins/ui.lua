@@ -17,6 +17,17 @@ return {
     },
     opts = {
       close_if_last_window = true,
+      -- Renaming/moving a file here updates every import that points at it
+      event_handlers = {
+        {
+          event = "file_moved",
+          handler = function(data) Snacks.rename.on_rename_file(data.source, data.destination) end,
+        },
+        {
+          event = "file_renamed",
+          handler = function(data) Snacks.rename.on_rename_file(data.source, data.destination) end,
+        },
+      },
       filesystem = {
         follow_current_file = { enabled = true },
         use_libuv_file_watcher = true,
@@ -24,6 +35,9 @@ return {
           visible = true,
           hide_dotfiles = false,
           hide_gitignored = false,
+          -- huge dirs that make the tree slow / noisy; `H` still reveals them
+          never_show = { ".DS_Store", ".git" },
+          hide_by_name = { "node_modules", ".next", ".expo", ".turbo", "Pods" },
         },
       },
       window = {
@@ -40,19 +54,85 @@ return {
     event = "VeryLazy",
     opts = {
       options = {
-        theme = "auto",
+        theme = "catppuccin",
         component_separators = { left = "", right = "" },
         section_separators = { left = "", right = "" },
         globalstatus = true,
+        disabled_filetypes = { statusline = { "snacks_dashboard" } },
       },
       sections = {
-        lualine_a = { "mode" },
-        lualine_b = { "branch", "diff", "diagnostics" },
-        lualine_c = { { "filename", path = 1 } },
-        lualine_x = { "encoding", "fileformat", "filetype" },
+        lualine_a = { { "mode", icon = "\u{e7c5}", separator = { left = "\u{e0b6}" }, right_padding = 2 } },
+        lualine_b = { { "branch", icon = "\u{e725}" }, "diff" },
+        lualine_c = {
+          { "filetype", icon_only = true, separator = "", padding = { left = 1, right = 0 } },
+          { "filename", path = 1, symbols = { modified = " ●", readonly = " \u{f023}", unnamed = "[No Name]" } },
+          { "diagnostics", symbols = { error = "\u{f057} ", warn = "\u{f071} ", info = "\u{f05a} ", hint = "󰌵 " } },
+        },
+        lualine_x = {
+          {
+            function()
+              local names = {}
+              for _, c in ipairs(vim.lsp.get_clients({ bufnr = 0 })) do
+                if c.name ~= "copilot" then table.insert(names, c.name) end
+              end
+              return #names > 0 and ("\u{f085} " .. table.concat(names, ", ")) or ""
+            end,
+          },
+        },
         lualine_y = { "progress" },
-        lualine_z = { "location" },
+        lualine_z = { { "location", separator = { right = "\u{e0b4}" }, left_padding = 2 } },
       },
+      extensions = { "neo-tree", "lazy", "mason", "trouble", "fugitive", "oil", "quickfix" },
+    },
+  },
+
+  -- Start screen + pretty notifications + rename/input prompts
+  {
+    "folke/snacks.nvim",
+    priority = 1000,
+    lazy = false,
+    opts = {
+      notifier = { enabled = true, timeout = 2500, style = "compact" },
+      input = { enabled = true },
+      quickfile = { enabled = true },
+      bigfile = { enabled = true },
+      words = { enabled = true }, -- highlight other uses of the word under cursor
+      dashboard = {
+        enabled = true,
+        preset = {
+          header = [[
+███╗   ██╗███████╗ ██████╗ ██╗   ██╗██╗███╗   ███╗
+████╗  ██║██╔════╝██╔═══██╗██║   ██║██║████╗ ████║
+██╔██╗ ██║█████╗  ██║   ██║██║   ██║██║██╔████╔██║
+██║╚██╗██║██╔══╝  ██║   ██║╚██╗ ██╔╝██║██║╚██╔╝██║
+██║ ╚████║███████╗╚██████╔╝ ╚████╔╝ ██║██║ ╚═╝ ██║
+╚═╝  ╚═══╝╚══════╝ ╚═════╝   ╚═══╝  ╚═╝╚═╝     ╚═╝]],
+          keys = {
+            { icon = "\u{f002} ", key = "f", desc = "Find file", action = ":Telescope find_files hidden=true" },
+            { icon = "\u{f15b} ", key = "n", desc = "New file", action = ":ene | startinsert" },
+            { icon = "\u{f0b0} ", key = "g", desc = "Grep text", action = ":Telescope live_grep" },
+            { icon = "\u{f1da} ", key = "r", desc = "Recent files", action = ":Telescope oldfiles only_cwd=true" },
+            { icon = "\u{f021} ", key = "s", desc = "Restore session", action = ":lua require('persistence').load()" },
+            { icon = "\u{f07c} ", key = "e", desc = "Explorer", action = ":Neotree toggle left" },
+            { icon = "\u{f013} ", key = "c", desc = "Config", action = ":lua require('telescope.builtin').find_files({ cwd = vim.fn.stdpath('config') })" },
+            { icon = "󰒲 ", key = "l", desc = "Lazy", action = ":Lazy" },
+            { icon = "\u{f011} ", key = "q", desc = "Quit", action = ":qa" },
+          },
+        },
+        sections = {
+          { section = "header", padding = 1 },
+          { section = "keys", gap = 1, padding = 1 },
+          { icon = "\u{f1da} ", title = "Recent Files", section = "recent_files", cwd = true, indent = 2, padding = 1 },
+          { section = "startup" },
+        },
+      },
+    },
+    keys = {
+      { "<leader>un", function() Snacks.notifier.show_history() end, desc = "Notification history" },
+      { "<leader>cR", function() Snacks.rename.rename_file() end, desc = "Rename file (updates imports)" },
+      { "<leader>uC", "<cmd>Telescope colorscheme enable_preview=true<cr>", desc = "Pick colorscheme" },
+      { "]]", function() Snacks.words.jump(vim.v.count1) end, desc = "Next reference" },
+      { "[[", function() Snacks.words.jump(-vim.v.count1) end, desc = "Prev reference" },
     },
   },
 
@@ -63,8 +143,17 @@ return {
     opts = {
       options = {
         mode = "buffers",
-        separator_style = "slant",
+        -- "slant" draws solid blocks that clash with a transparent background
+        separator_style = { "", "" },
+        indicator = { style = "underline" },
         diagnostics = "nvim_lsp",
+        always_show_bufferline = false,
+        show_buffer_close_icons = false,
+        show_close_icon = false,
+        modified_icon = "●",
+        offsets = {
+          { filetype = "neo-tree", text = " \u{f07c} Explorer", highlight = "Directory", text_align = "left", separator = true },
+        },
       },
     },
     keys = {
@@ -80,7 +169,8 @@ return {
     main = "ibl",
     opts = {
       indent = { char = "│" },
-      scope = { enabled = true },
+      scope = { enabled = true, show_start = false, show_end = false },
+      exclude = { filetypes = { "snacks_dashboard", "help", "lazy", "mason", "neo-tree", "Trouble" } },
     },
   },
 
@@ -96,6 +186,19 @@ return {
     keys = {
       { "-", "<cmd>Oil<cr>", desc = "File browser (Oil)" },
     },
+    init = function()
+      -- Renaming a file in Oil updates its imports too
+      vim.api.nvim_create_autocmd("User", {
+        pattern = "OilActionsPost",
+        callback = function(ev)
+          for _, a in ipairs(ev.data.actions or {}) do
+            if a.type == "move" then
+              Snacks.rename.on_rename_file((a.src_url:gsub("^oil://", "")), (a.dest_url:gsub("^oil://", "")))
+            end
+          end
+        end,
+      })
+    end,
   },
 
   {
@@ -120,6 +223,22 @@ return {
     opts = {
       preset = "modern",
       delay = 320,
+      spec = {
+        { "<leader>b", group = "buffers" },
+        { "<leader>c", group = "code / typescript" },
+        { "<leader>f", group = "find" },
+        { "<leader>g", group = "git" },
+        { "<leader>h", group = "git hunks" },
+        { "<leader>l", group = "lsp" },
+        { "<leader>m", group = "markdown" },
+        { "<leader>q", group = "session" },
+        { "<leader>s", group = "search / replace / jump" },
+        { "<leader>t", group = "tests" },
+        { "<leader>u", group = "toggles" },
+        { "<leader>w", group = "windows" },
+        { "<leader>x", group = "trouble" },
+        { "<leader><tab>", group = "tabs" },
+      },
     },
   },
 }
