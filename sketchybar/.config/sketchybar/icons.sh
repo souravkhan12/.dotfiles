@@ -1,0 +1,16 @@
+#!/bin/bash
+# Nerd Font glyphs (JetBrainsMono Nerd Font)
+export ICON_APPLE=""
+export ICON_CHEVRON=""
+export ICON_CPU="󰻠"
+export ICON_MEMORY="󰍛"
+export ICON_CLOCK="󰥔"
+export ICON_CALENDAR="󰃭"
+export ICON_VOL_HIGH="󰕾"
+export ICON_VOL_MED="󰖀"
+export ICON_VOL_LOW="󰕿"
+export ICON_VOL_MUTE="󰖁"
+export ICON_WIFI="󰖩"
+export ICON_ETHERNET="󰈀"
+export ICON_NET_OFF="󰖪"
+export ICON_DOT=""

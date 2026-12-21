@@ -1,0 +1,191 @@
+#  ▄▀█ █▀▀ █▀█ █▀█ █▀ █▀█ ▄▀█ █▀▀ █▀▀   · rosé pine
+#  █▀█ ██▄ █▀▄ █▄█ ▄█ █▀▀ █▀█ █▄▄ ██▄
+#  Pairs with sketchybar (~/.config/sketchybar) + JankyBorders (~/.config/borders)
+
+config-version = 2
+
+after-login-command = []
+after-startup-command = [
+  'exec-and-forget /opt/homebrew/bin/sketchybar --reload',
+]
+start-at-login = true
+
+# Workspaces that always exist (so the bar always shows them)
+persistent-workspaces = ["1", "2", "3", "4", "5", "6"]
+
+# Tell sketchybar whenever the workspace changes
+exec-on-workspace-change = [
+  '/bin/bash', '-c',
+  '/opt/homebrew/bin/sketchybar --trigger aerospace_workspace_change FOCUSED_WORKSPACE=$AEROSPACE_FOCUSED_WORKSPACE PREV_WORKSPACE=$AEROSPACE_PREV_WORKSPACE',
+]
+on-focus-changed = [
+  'exec-and-forget /opt/homebrew/bin/sketchybar --trigger aerospace_focus_change',
+]
+
+enable-normalization-flatten-containers = true
+enable-normalization-opposite-orientation-for-nested-containers = true
+
+accordion-padding = 40
+default-root-container-layout = 'tiles'
+default-root-container-orientation = 'auto'
+
+# Mouse follows focus when switching monitors
+on-focused-monitor-changed = ['move-mouse monitor-lazy-center']
+automatically-unhide-macos-hidden-apps = true
+
+[key-mapping]
+preset = 'qwerty'
+
+# Breathing room. outer.top leaves space for the floating sketchybar.
+[gaps]
+inner.horizontal = 14
+inner.vertical   = 14
+outer.left       = 14
+outer.bottom     = 14
+outer.top        = 56
+outer.right      = 14
+
+# ─── main mode ────────────────────────────────────────────────────────────────
+[mode.main.binding]
+# launch
+alt-enter = 'exec-and-forget open -na ~/Applications/iTerm.app'
+
+# layouts
+alt-slash = 'layout tiles horizontal vertical'
+alt-comma = 'layout accordion horizontal vertical'
+alt-f = 'fullscreen'
+alt-shift-f = 'layout floating tiling'
+
+# focus (vim keys)
+alt-h = 'focus left'
+alt-j = 'focus down'
+alt-k = 'focus up'
+alt-l = 'focus right'
+
+# move
+alt-shift-h = 'move left'
+alt-shift-j = 'move down'
+alt-shift-k = 'move up'
+alt-shift-l = 'move right'
+
+# join with neighbour (build nested splits)
+alt-ctrl-h = 'join-with left'
+alt-ctrl-j = 'join-with down'
+alt-ctrl-k = 'join-with up'
+alt-ctrl-l = 'join-with right'
+
+# quick resize
+alt-minus = 'resize smart -60'
+alt-equal = 'resize smart +60'
+
+# workspaces
+alt-1 = 'workspace 1'
+alt-2 = 'workspace 2'
+alt-3 = 'workspace 3'
+alt-4 = 'workspace 4'
+alt-5 = 'workspace 5'
+alt-6 = 'workspace 6'
+alt-7 = 'workspace 7'
+alt-8 = 'workspace 8'
+alt-9 = 'workspace 9'
+
+# send window to workspace (and follow it)
+alt-shift-1 = ['move-node-to-workspace 1', 'workspace 1']
+alt-shift-2 = ['move-node-to-workspace 2', 'workspace 2']
+alt-shift-3 = ['move-node-to-workspace 3', 'workspace 3']
+alt-shift-4 = ['move-node-to-workspace 4', 'workspace 4']
+alt-shift-5 = ['move-node-to-workspace 5', 'workspace 5']
+alt-shift-6 = ['move-node-to-workspace 6', 'workspace 6']
+alt-shift-7 = ['move-node-to-workspace 7', 'workspace 7']
+alt-shift-8 = ['move-node-to-workspace 8', 'workspace 8']
+alt-shift-9 = ['move-node-to-workspace 9', 'workspace 9']
+
+alt-tab = 'workspace-back-and-forth'
+alt-shift-tab = 'move-workspace-to-monitor --wrap-around next'
+
+alt-r = 'mode resize'
+alt-shift-semicolon = 'mode service'
+
+# ─── resize mode (alt-r, then hjkl; esc to leave) ────────────────────────────
+[mode.resize.binding]
+h = 'resize width -50'
+j = 'resize height +50'
+k = 'resize height -50'
+l = 'resize width +50'
+b = 'balance-sizes'
+enter = 'mode main'
+esc = 'mode main'
+
+# ─── service mode (alt-shift-;) ──────────────────────────────────────────────
+[mode.service.binding]
+esc = ['reload-config', 'exec-and-forget /opt/homebrew/bin/sketchybar --reload', 'mode main']
+r = ['flatten-workspace-tree', 'mode main']
+f = ['layout floating tiling', 'mode main']
+backspace = ['close-all-windows-but-current', 'mode main']
+alt-shift-h = ['join-with left', 'mode main']
+alt-shift-j = ['join-with down', 'mode main']
+alt-shift-k = ['join-with up', 'mode main']
+alt-shift-l = ['join-with right', 'mode main']
+
+# ─── app → workspace rules ───────────────────────────────────────────────────
+#  1 term · 2 web · 3 code · 4 docs · 5-9 free
+[[on-window-detected]]
+if.app-id = 'com.googlecode.iterm2'
+run = 'move-node-to-workspace 1'
+
+[[on-window-detected]]
+if.app-id = 'com.google.Chrome'
+run = 'move-node-to-workspace 2'
+
+[[on-window-detected]]
+if.app-id = 'com.microsoft.VSCode'
+run = 'move-node-to-workspace 3'
+
+[[on-window-detected]]
+if.app-id = 'com.jetbrains.intellij'
+run = 'move-node-to-workspace 3'
+
+[[on-window-detected]]
+if.app-id = 'com.jetbrains.WebStorm'
+run = 'move-node-to-workspace 3'
+
+[[on-window-detected]]
+if.app-id = 'com.microsoft.Word'
+run = 'move-node-to-workspace 4'
+
+[[on-window-detected]]
+if.app-id = 'com.microsoft.Excel'
+run = 'move-node-to-workspace 4'
+
+# utilities float instead of tiling
+[[on-window-detected]]
+if.app-id = 'com.apple.systempreferences'
+run = 'layout floating'
+
+[[on-window-detected]]
+if.app-id = 'com.apple.calculator'
+run = 'layout floating'
+
+[[on-window-detected]]
+if.app-id = 'pro.betterdisplay.BetterDisplay'
+run = 'layout floating'
+
+[[on-window-detected]]
+if.app-id = 'app.monitorcontrol.MonitorControl'
+run = 'layout floating'
+
+[[on-window-detected]]
+if.app-id = 'com.electron.wispr-flow'
+run = 'layout floating'
+
+[[on-window-detected]]
+if.app-id = 'com.workpuls.Agent'
+run = 'layout floating'
+
+[[on-window-detected]]
+if.app-id = 'com.google.anvil.TaskRecorder2'
+run = 'layout floating'
+
+[[on-window-detected]]
+if.app-id = 'com.apple.finder'
+run = 'layout floating'
