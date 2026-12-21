@@ -56,7 +56,7 @@ sketchybar --add item logo left \
            --subscribe logo mouse.clicked mouse.entered mouse.exited mouse.exited.global
 
 # popup menu styling shared by the logo + network menus
-POPUP=(popup.background.color=0xf0191724 popup.background.border_color=$HL_HIGH
+POPUP=(popup.background.color=$POPUP_BG popup.background.border_color=$HL_HIGH
        popup.background.border_width=1 popup.background.corner_radius=12
        popup.blur_radius=40 popup.y_offset=6 popup.height=30)
 sketchybar --set logo "${POPUP[@]}"
@@ -173,6 +173,64 @@ sketchybar --subscribe clock mouse.clicked mouse.entered mouse.exited \
 menu_item network network.ip        "$ICON_COPY"     $IRIS "IP address"         copy-ip
 menu_item network network.wifi      "$ICON_WIFI"     $PINE "Wi-Fi Settings…"    wifi
 menu_item network network.settings  "$ICON_GLOBE"    $FOAM "Network Settings…"  network
+
+# ── right: keybinding cheat sheet + theme switch ─────────────────────────────
+sketchybar --add item theme right \
+           --set theme script="$PLUGIN_DIR/theme_btn.sh" \
+                       icon.font="$FONT:Bold:15.0" \
+                       icon.padding_left=8 icon.padding_right=8 label.drawing=off \
+           --subscribe theme mouse.clicked mouse.entered mouse.exited \
+           --add item keys right \
+           --set keys icon="$ICON_KEYBOARD" icon.color=$FOAM \
+                      icon.font="$FONT:Bold:16.0" \
+                      icon.padding_left=8 icon.padding_right=8 label.drawing=off \
+                      script="$PLUGIN_DIR/popup_toggle.sh" \
+                      popup.align=right "${POPUP[@]}" \
+           --subscribe keys mouse.clicked mouse.entered mouse.exited mouse.exited.global \
+           --add bracket tools keys theme \
+           --set tools background.color=$PILL_BG \
+                       background.corner_radius=10 \
+                       background.height=30 \
+                       background.border_width=1 \
+                       background.border_color=$BAR_BORDER
+
+KN=0
+key_head() {   # section title
+  KN=$((KN+1))
+  sketchybar --add item keys.$KN popup.keys \
+             --set keys.$KN icon="$1" icon.color=$GOLD icon.font="$FONT:ExtraBold:12.0" \
+                            icon.padding_left=14 label.drawing=off background.height=24
+}
+key_row() {    # <keys> <what it does>
+  KN=$((KN+1))
+  sketchybar --add item keys.$KN popup.keys \
+             --set keys.$KN icon="$1" icon.color=$IRIS icon.font="$FONT:Bold:13.0" \
+                            icon.width=150 icon.padding_left=14 \
+                            label="$2" label.color=$TEXT label.font="$FONT:Medium:12.0" \
+                            label.padding_right=18 background.height=24
+}
+key_head "EVERY DAY"
+key_row "⌥ 1…9"        "go to workspace"
+key_row "⌥⇧ 1…9"       "send window there + follow"
+key_row "⌥ h j k l"    "focus left / down / up / right"
+key_row "⌥⇧ h j k l"   "move window"
+key_row "⌥ ↩"          "new terminal"
+key_row "⌥ f"          "fullscreen (toggle)"
+key_row "⌥ ⇥"          "previous workspace"
+key_head "LAYOUT"
+key_row "⌥ /"          "tiles · again flips direction"
+key_row "⌥ ,"          "accordion (stacked)"
+key_row "⌥⇧ f"         "float / tile window"
+key_row "⌥ -   ⌥ ="    "shrink / grow"
+key_row "⌥⌃ h j k l"   "join with neighbour"
+key_head "MODES"
+key_row "⌥ r → hjkl"   "resize · b balance · esc exit"
+key_row "⌥⇧ ; → r"     "reset messy layout"
+key_row "⌥⇧ ; → esc"   "reload aerospace + bar"
+key_row "⌥⇧ ; → ⌫"     "close all other windows"
+key_head "WORKSPACES"
+key_row "1 2 3 4"      "term · web · code · docs"
+key_row "5 – 9"        "free"
 
 sketchybar --add bracket status cpu memory network volume date \
            --set status background.color=$PILL_BG \
