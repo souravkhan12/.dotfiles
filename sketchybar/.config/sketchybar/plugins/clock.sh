@@ -1,2 +1,2 @@
 #!/bin/bash
-sketchybar --set "$NAME" label="$(date '+%H:%M')"
+sketchybar --set "$NAME" label="$(date '+%-I:%M')"

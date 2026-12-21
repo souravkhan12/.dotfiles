@@ -42,7 +42,7 @@ inner.horizontal = 14
 inner.vertical   = 14
 outer.left       = 14
 outer.bottom     = 14
-outer.top        = 56
+outer.top        = 66
 outer.right      = 14
 
 # ─── main mode ────────────────────────────────────────────────────────────────
