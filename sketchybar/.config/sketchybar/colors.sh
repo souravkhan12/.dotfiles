@@ -19,4 +19,4 @@ export HL_HIGH=0xff524f67
 export TRANSPARENT=0x00000000
 export BAR_COLOR=0xd0191724      # base, translucent (blurred behind)
 export BAR_BORDER=0x80524f67
-export PILL_BG=0x6626233a        # overlay, soft
+export PILL_BG=0xe0191724        # base, nearly opaque pill

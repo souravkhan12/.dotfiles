@@ -7,33 +7,31 @@ source "$CONFIG_DIR/icons.sh"
 
 FONT="JetBrainsMono Nerd Font"
 
-# ── bar: a floating, blurred pill ────────────────────────────────────────────
+# ── bar: invisible strip; only the pill groups are drawn ─────────────────────
+# topmost=off keeps it at normal window level instead of above everything.
 sketchybar --bar position=top \
-                 height=40 \
+                 height=32 \
                  margin=14 \
-                 y_offset=8 \
-                 corner_radius=14 \
-                 border_width=1 \
-                 border_color=$BAR_BORDER \
-                 color=$BAR_COLOR \
-                 blur_radius=40 \
-                 shadow=on \
-                 padding_left=8 \
-                 padding_right=8 \
-                 topmost=window \
+                 y_offset=6 \
+                 color=$TRANSPARENT \
+                 border_width=0 \
+                 shadow=off \
+                 padding_left=0 \
+                 padding_right=0 \
+                 topmost=off \
                  sticky=on
 
 sketchybar --default updates=when_shown \
-                     icon.font="$FONT:Bold:15.0" \
+                     icon.font="$FONT:Bold:14.0" \
                      icon.color=$TEXT \
-                     label.font="$FONT:Bold:13.0" \
+                     label.font="$FONT:Bold:12.0" \
                      label.color=$TEXT \
                      icon.padding_left=6 \
                      icon.padding_right=4 \
                      label.padding_left=4 \
                      label.padding_right=8 \
-                     background.height=28 \
-                     background.corner_radius=9 \
+                     background.height=24 \
+                     background.corner_radius=8 \
                      padding_left=3 \
                      padding_right=3
 
@@ -43,13 +41,44 @@ sketchybar --add event aerospace_workspace_change \
 # ── left: logo ───────────────────────────────────────────────────────────────
 sketchybar --add item logo left \
            --set logo icon="$ICON_APPLE" \
-                      icon.font="$FONT:Bold:18.0" \
+                      icon.font="$FONT:Bold:16.0" \
                       icon.color=$ROSE \
                       icon.padding_left=10 \
                       icon.padding_right=10 \
                       label.drawing=off \
                       background.color=$PILL_BG \
-                      click_script="aerospace workspace 1"
+                      background.height=30 \
+                      background.corner_radius=10 \
+                      background.border_width=1 \
+                      background.border_color=$BAR_BORDER \
+                      script="$PLUGIN_DIR/logo.sh" \
+                      popup.align=left \
+           --subscribe logo mouse.clicked mouse.entered mouse.exited mouse.exited.global
+
+# popup menu styling shared by the logo + network menus
+POPUP=(popup.background.color=0xf0191724 popup.background.border_color=$HL_HIGH
+       popup.background.border_width=1 popup.background.corner_radius=12
+       popup.blur_radius=40 popup.y_offset=6 popup.height=30)
+sketchybar --set logo "${POPUP[@]}"
+
+# menu_item <parent> <name> <icon> <icon-color> <label> <action in plugins/menu_action.sh>
+menu_item() {
+  sketchybar --add item "$2" popup."$1" \
+             --set "$2" icon="$3" icon.color="$4" label="$5" \
+                        icon.padding_left=12 label.padding_right=16 \
+                        background.color=$TRANSPARENT background.height=28 \
+                        background.corner_radius=8 width=220 \
+                        script="$PLUGIN_DIR/popup_item.sh" \
+                        click_script="$PLUGIN_DIR/menu_action.sh $1 $6" \
+             --subscribe "$2" mouse.entered mouse.exited
+}
+menu_item logo    logo.about        "$ICON_INFO"     $IRIS "About This Mac"     about
+menu_item logo    logo.settings     "$ICON_SETTINGS" $FOAM "System Settings…"   settings
+menu_item logo    logo.activity     "$ICON_ACTIVITY" $GOLD "Activity Monitor"   activity
+menu_item logo    logo.lock         "$ICON_LOCK"     $ROSE "Lock Screen"        lock
+menu_item logo    logo.sleep        "$ICON_SLEEP"    $PINE "Sleep"              sleep
+menu_item logo    logo.restart      "$ICON_RESTART"  $GOLD "Restart…"           restart
+menu_item logo    logo.shutdown     "$ICON_POWER"    $LOVE "Shut Down…"         shutdown
 
 # ── left: aerospace workspaces ───────────────────────────────────────────────
 for sid in $(seq 1 9); do
@@ -59,7 +88,7 @@ for sid in $(seq 1 9); do
                               icon.color=$SUBTLE \
                               icon.padding_left=10 \
                               icon.padding_right=4 \
-                              label.font="sketchybar-app-font:Regular:15.0" \
+                              label.font="sketchybar-app-font:Regular:14.0" \
                               label.color=$SUBTLE \
                               label.padding_right=12 \
                               label.y_offset=-1 \
@@ -70,8 +99,10 @@ done
 
 sketchybar --add bracket spaces '/space\..*/' \
            --set spaces background.color=$PILL_BG \
-                        background.corner_radius=11 \
-                        background.height=32
+                        background.corner_radius=10 \
+                        background.height=30 \
+                        background.border_width=1 \
+                        background.border_color=$BAR_BORDER
 
 # one hidden controller redraws every workspace at once
 sketchybar --add item space_updater left \
@@ -88,17 +119,25 @@ sketchybar --add item chevron left \
            --set chevron icon="$ICON_CHEVRON" icon.color=$MUTED \
                          icon.font="$FONT:Bold:12.0" label.drawing=off \
            --add item front_app left \
-           --set front_app icon.font="sketchybar-app-font:Regular:16.0" \
+           --set front_app icon.font="sketchybar-app-font:Regular:15.0" \
                            icon.color=$IRIS \
                            label.color=$TEXT \
                            script="$PLUGIN_DIR/front_app.sh" \
-           --subscribe front_app front_app_switched
+           --subscribe front_app front_app_switched \
+           --add bracket app chevron front_app \
+           --set app background.color=$PILL_BG \
+                     background.corner_radius=10 \
+                     background.height=30 \
+                     background.border_width=1 \
+                     background.border_color=$BAR_BORDER
 
 # ── right (added right → left) ───────────────────────────────────────────────
 sketchybar --add item clock right \
            --set clock icon="$ICON_CLOCK" icon.color=$BASE \
                        label.color=$BASE \
                        background.color=$ROSE \
+                       background.height=30 \
+                       background.corner_radius=10 \
                        update_freq=10 \
                        script="$PLUGIN_DIR/clock.sh" \
            --add item date right \
@@ -108,26 +147,39 @@ sketchybar --add item clock right \
            --add item volume right \
            --set volume icon.color=$FOAM \
                         script="$PLUGIN_DIR/volume.sh" \
-                        click_script="osascript -e 'set volume output muted not (output muted of (get volume settings))'" \
-           --subscribe volume volume_change \
+           --subscribe volume volume_change system_woke mouse.clicked mouse.scrolled \
+                              mouse.entered mouse.exited \
            --add item network right \
            --set network icon.color=$PINE \
                          update_freq=30 \
                          script="$PLUGIN_DIR/network.sh" \
-           --subscribe network system_woke \
+                         popup.align=right "${POPUP[@]}" \
+           --subscribe network system_woke mouse.clicked mouse.entered \
+                               mouse.exited mouse.exited.global \
            --add item memory right \
            --set memory icon="$ICON_MEMORY" icon.color=$GOLD \
                         update_freq=5 \
                         script="$PLUGIN_DIR/memory.sh" \
+           --subscribe memory mouse.clicked mouse.entered mouse.exited \
            --add item cpu right \
            --set cpu icon="$ICON_CPU" icon.color=$LOVE \
                      update_freq=3 \
-                     script="$PLUGIN_DIR/cpu.sh"
+                     script="$PLUGIN_DIR/cpu.sh" \
+           --subscribe cpu mouse.clicked mouse.entered mouse.exited
+
+sketchybar --subscribe clock mouse.clicked mouse.entered mouse.exited \
+           --subscribe date mouse.clicked mouse.entered mouse.exited
+
+menu_item network network.ip        "$ICON_COPY"     $IRIS "IP address"         copy-ip
+menu_item network network.wifi      "$ICON_WIFI"     $PINE "Wi-Fi Settings…"    wifi
+menu_item network network.settings  "$ICON_GLOBE"    $FOAM "Network Settings…"  network
 
 sketchybar --add bracket status cpu memory network volume date \
            --set status background.color=$PILL_BG \
-                        background.corner_radius=11 \
-                        background.height=32
+                        background.corner_radius=10 \
+                        background.height=30 \
+                        background.border_width=1 \
+                        background.border_color=$BAR_BORDER
 
 sketchybar --hotload on
 sketchybar --update
