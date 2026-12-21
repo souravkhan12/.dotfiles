@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Rosé Pine 'ridges' wallpaper generator — dark (moon) and light/dawn (sun).
 
-Usage: python3 generate.py [dark|light] [out.jpg] [width] [height] [seed]
+Usage: python3 generate.py [dark|light|dawn] [out.jpg] [width] [height] [seed]
 Needs numpy + pillow.
 """
 import sys
@@ -9,7 +9,7 @@ import numpy as np
 from PIL import Image, ImageFilter
 
 THEME = sys.argv[1] if len(sys.argv) > 1 else "dark"
-OUT = sys.argv[2] if len(sys.argv) > 2 else f"rose-pine-{'dusk' if THEME == 'dark' else 'dawn'}.jpg"
+OUT = sys.argv[2] if len(sys.argv) > 2 else {"dark": "rose-pine-dusk.jpg", "light": "soft-mist.jpg"}.get(THEME, f"{THEME}.jpg")
 W = int(sys.argv[3]) if len(sys.argv) > 3 else 5120
 H = int(sys.argv[4]) if len(sys.argv) > 4 else 2880
 SEED = int(sys.argv[5]) if len(sys.argv) > 5 else 7
@@ -40,7 +40,16 @@ if THEME == "dark":  # Rosé Pine
               (lerp(hx("26233a"), PINE, 0.25), 0.28), (lerp(hx("1f1d2e"), PINE, 0.12), 0.16),
               (hx("100e18"), 0.0)]
     FOG, RIM, DARKEN, VIGNETTE = lerp(IRIS, ROSE, 0.5), ROSE, 0.72, 0.35
-else:  # Rosé Pine Dawn
+elif THEME == "light":  # Soft light: misty slate morning, low glare
+    IRIS, ROSE, GOLD, PINE = hx("6e62b8"), hx("4f7bb5"), hx("a8791f"), hx("2f7a72")
+    SKY = [(0.00, "cdd3dc"), (0.30, "d6dbe2"), (0.52, "dfe2e7"), (0.66, "e3e2e3"),
+           (0.74, "e5ded9"), (0.80, "e2d6cf")]
+    ORB_A, ORB_B, GLOW, GLOW_K = hx("eeebe6"), hx("e6d9c8"), hx("e8e1da"), 0.45
+    STARS, STAR_COL = False, None
+    LAYERS = [(hx("c9cfd9"), 0.45), (hx("b3bccb"), 0.35), (hx("97a4b6"), 0.25),
+              (hx("7b8aa0"), 0.15), (hx("5d6b80"), 0.0)]
+    FOG, RIM, DARKEN, VIGNETTE = hx("e6e9ee"), hx("eeebe6"), 0.88, 0.18
+else:  # "dawn": Rosé Pine Dawn
     IRIS, ROSE, GOLD, PINE = hx("907aa9"), hx("d7827e"), hx("ea9d34"), hx("286983")
     SKY = [(0.00, "e9dfe6"), (0.30, "f2e9e1"), (0.52, "faf4ed"), (0.66, "fbe7d6"),
            (0.74, "f8d6c0"), (0.80, "f3c6b0")]

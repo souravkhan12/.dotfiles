@@ -1,13 +1,13 @@
 #!/bin/bash
-# Rosé Pine Dawn (light) — matches the iTerm profile in light mode
-export BASE=0xfffaf4ed SURFACE=0xfffffaf3 OVERLAY=0xfff2e9e1
-export MUTED=0xff9893a5 SUBTLE=0xff797593 TEXT=0xff575279
-export LOVE=0xffb4637a GOLD=0xffea9d34 ROSE=0xffd7827e
-export PINE=0xff286983 FOAM=0xff56949f IRIS=0xff907aa9
-export HL_LOW=0xfff4ede8 HL_MED=0xffdfdad9 HL_HIGH=0xffcecacd
+# Soft Light — GitHub-inspired, low glare: grey-blue paper, charcoal text, muted accents
+export BASE=0xffe9ecf0 SURFACE=0xffeef1f4 OVERLAY=0xffdde2e7
+export MUTED=0xff818b98 SUBTLE=0xff59636e TEXT=0xff3a4149
+export LOVE=0xffc0525e GOLD=0xffa8791f ROSE=0xff4f7bb5
+export PINE=0xff2f7a72 FOAM=0xff3f86a8 IRIS=0xff6e62b8
+export HL_LOW=0xffe3e7ec HL_MED=0xffd1d9e0 HL_HIGH=0xffc4ccd5
 
-export PILL_BG=0xebfffaf3
-export BAR_BORDER=0xffdfdad9
-export POPUP_BG=0xf5fffaf3
-export BORDER_ACTIVE="gradient(top_left=0xff907aa9,bottom_right=0xffd7827e)"
-export WALLPAPER="$HOME/.dotfiles/wallpapers/rose-pine-dawn.jpg"
+export PILL_BG=0xebeef1f4
+export BAR_BORDER=0xffd1d9e0
+export POPUP_BG=0xf5eef1f4
+export BORDER_ACTIVE="gradient(top_left=0xff6e62b8,bottom_right=0xff4f7bb5)"
+export WALLPAPER="$HOME/.dotfiles/wallpapers/soft-mist.jpg"
